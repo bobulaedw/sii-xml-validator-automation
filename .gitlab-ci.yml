@@ -1,0 +1,143 @@
+
+# -------------------------
+# Default Docker image
+# -------------------------
+spec:
+  inputs:
+    playwright_tag:
+      description: 'Select which Playwright tests to run'
+      options: ['e2e', 'stop', 'cancel', 'reject', 'fieldValidation', 'deliveryNotes','flaky', 'inactive']
+      default: 'e2e'
+
+    COUNTRY:
+      description: 'Select which country to run Playwright tests for'
+      options: ['AT','BE','BG','CH','CZ','DE','DK','GB','HR','HU','ME','NL','PL','RO','RS','SE','SI','SK']
+      default: 'AT'
+
+    LANGUAGE:
+      description: 'Select which language to run Playwright tests for'
+      options: ['de-AT','de-DE','de-CH','fr-CH','en-GB','pl-PL','sk-SK','cs-CZ','bg-BG','fr-BE','hr-HR','nl-BE','nl-NL','ro-RO','sl-SI','sr-RS','hu-HU','qq-QC','qq-QP']
+      default: 'en-GB'
+---
+default:
+  image: docker:25.0
+
+# -------------------------
+# Pipeline stages
+# -------------------------
+stages:
+  - build
+  - setup
+  - test
+  - cleanup
+
+# -------------------------
+# Global variables
+# -------------------------
+variables:
+  DOCKER_HOST: unix:///var/run/docker.sock
+  DOCKER_DRIVER: overlay2
+  DOCKER_BUILDKIT: '1'
+  PLAYWRIGHT_HTML_REPORT: playwright-report
+  PLAYWRIGHT_OUTPUT_DIR: test-results
+  BARCODES_DIR: barcodes
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "web"
+      when: always
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: always
+    - when: never
+
+# -------------------------
+# Build
+# -------------------------
+build:
+  stage: build
+  tags:
+    - docker-build
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+    - docker build -t "$CI_REGISTRY_IMAGE:latest" .
+    - docker push "$CI_REGISTRY_IMAGE:latest"
+
+# -------------------------
+# Prepare Artifacts
+# -------------------------
+prepare-artifacts:
+  stage: setup
+  image: alpine:latest
+  tags:
+    - docker-build
+  script:
+    - mkdir -p "$BARCODES_DIR"
+  artifacts:
+    when: always
+    expire_in: 1 hour
+    paths:
+      - '$BARCODES_DIR/'
+      - resources/
+
+# -------------------------
+# Playwright Template
+# -------------------------
+.run-playwright-tests:
+  stage: test
+  image: mcr.microsoft.com/playwright:v1.56.1-noble
+  tags:
+    - docker-build
+  timeout: 1h 30m
+  needs:
+    - job: prepare-artifacts
+      artifacts: true
+  before_script:
+    - npm ci
+    - echo "=== Playwright version ==="
+    - npx playwright --version
+    - node -e "console.log(require('@playwright/test/package.json').version)"
+    - npx playwright install --with-deps
+    - mkdir -p "$PLAYWRIGHT_HTML_REPORT" "$PLAYWRIGHT_OUTPUT_DIR"
+  script:
+    - echo "Running Playwright tests for COUNTRY=$[[ inputs.COUNTRY ]], LANGUAGE=$[[ inputs.LANGUAGE ]], TAG=$[[ inputs.playwright_tag ]]"
+    - export COUNTRY="$[[ inputs.COUNTRY ]]"
+    - export LANGUAGE="$[[ inputs.LANGUAGE ]]"
+    - export PLAYWRIGHT_TAG="$[[ inputs.playwright_tag ]]"
+    # Conditional logic to exclude @inactive unless explicitly running inactive tests
+    - |
+      if [ "$PLAYWRIGHT_TAG" = "inactive" ]; then
+        npx playwright test --grep "@$PLAYWRIGHT_TAG" --output="$PLAYWRIGHT_OUTPUT_DIR"
+      else
+        npx playwright test --grep "@$PLAYWRIGHT_TAG" --grep-invert "@inactive" --output="$PLAYWRIGHT_OUTPUT_DIR"
+      fi
+  artifacts:
+    when: always
+    expire_in: 1 week
+    paths:
+      - '$PLAYWRIGHT_HTML_REPORT/'
+      - '$PLAYWRIGHT_OUTPUT_DIR/'
+      - screenshots/
+
+# -------------------------
+# Playwright Job (no manual button)
+# -------------------------
+playwright-tests:
+  extends: .run-playwright-tests
+
+# -------------------------
+# Cleanup
+# -------------------------
+cleanup:
+  stage: cleanup
+  image: docker:25.0
+  tags:
+    - docker-build
+  when: always
+  needs:
+    - job: prepare-artifacts
+      optional: true
+    - job: playwright-tests
+      optional: true
+  script:
+    - rm -rf playwright-report test-results node_modules "$BARCODES_DIR" || true
+    - docker rmi -f "$CI_REGISTRY_IMAGE:latest" || echo "Image not found."

@@ -1,0 +1,113 @@
+<InvoiceData xmlns="http://www.strabag.com/schema/1p2/">
+
+<MetaData>
+<DateCreated>2026-03-10T10:22:55.393Z</DateCreated>
+<CreatingSystem>
+<Id>COMARCH</Id>
+<Name>COMARCH</Name>
+</CreatingSystem>
+<ReferenceCode>
+<Country>PL</Country>
+<CompanyCode>333</CompanyCode>
+<CostCenter>0406</CostCenter>
+</ReferenceCode>
+</MetaData>
+
+<Invoice DocumentType="Invoice"
+BusinessRelation="B2B"
+InvoiceCurrency="PLN"
+AccountingCountry="PL">
+
+<InvoiceNumber>4826100007</InvoiceNumber>
+<InvoiceDate>2026-03-10</InvoiceDate>
+
+<Delivery>
+<Date>2026-02-28</Date>
+</Delivery>
+
+<Biller>
+<VATIdentificationNumber>PL9511972476</VATIdentificationNumber>
+<Address>
+<Name>STRABAG BMTI SP. Z O.O.</Name>
+<Street>PARZNIEWSKA 10</Street>
+<Town>PRUSZKÓW</Town>
+<ZIP>05-800</ZIP>
+<Country>PL</Country>
+</Address>
+</Biller>
+
+<InvoiceRecipient>
+<StrabagCompanyIdentifier>
+<Country>PL</Country>
+<CompanyCode>333</CompanyCode>
+<CostCenter>0406</CostCenter>
+</StrabagCompanyIdentifier>
+
+<VATIdentificationNumber>PL5210421928</VATIdentificationNumber>
+
+<Address>
+<Name>STRABAG SP. Z O.O.</Name>
+<Street>PARZNIEWSKA 10</Street>
+<Town>PRUSZKÓW</Town>
+<ZIP>05-800</ZIP>
+<Country>PL</Country>
+</Address>
+</InvoiceRecipient>
+
+<Details>
+<ItemList>
+
+<ListLineItem>
+<PositionNumber>1</PositionNumber>
+<Description>Montaż instalacji</Description>
+<Quantity Unit="EA">1</Quantity>
+<UnitPrice BaseQuantity="1">122500</UnitPrice>
+
+<TaxItem>
+<TaxPercent>
+<Percentage>23.00</Percentage>
+<TaxCategoryCode>S</TaxCategoryCode>
+</TaxPercent>
+<TaxAmount>28175.00</TaxAmount>
+</TaxItem>
+
+<LineItemAmount>122500.00</LineItemAmount>
+</ListLineItem>
+
+</ItemList>
+</Details>
+
+<Tax>
+<TaxItem>
+<TaxableAmount>122500.00</TaxableAmount>
+<TaxPercent>
+<Percentage>23.00</Percentage>
+<TaxCategoryCode>S</TaxCategoryCode>
+</TaxPercent>
+<TaxAmount>28175.00</TaxAmount>
+</TaxItem>
+</Tax>
+
+<TotalGrossAmount>150675.00</TotalGrossAmount>
+<PayableAmount>150675.00</PayableAmount>
+
+<PaymentMethod>
+<UniversalBankTransaction>
+<BeneficiaryAccount>
+<IBAN>PL61105000861000009030048236</IBAN>
+</BeneficiaryAccount>
+</UniversalBankTransaction>
+</PaymentMethod>
+
+<PaymentConditions>
+<DueDate>2026-03-24</DueDate>
+</PaymentConditions>
+
+<AdditionalData>
+<SimpleAdditionalData Tag="PaymentMeansCode">42</SimpleAdditionalData>
+<SimpleAdditionalData Tag="KSEF.Id">9511972476-20260310</SimpleAdditionalData>
+</AdditionalData>
+
+</Invoice>
+
+</InvoiceData>

@@ -1,0 +1,26 @@
+{
+  "_________ GET _________": {
+    "_description": "Get all booking details",
+    "endpoint": "/booking",
+    "method": "GET",
+    "status": 200,
+    "response": [
+      {
+        "bookingid": 1
+      },
+      {
+        "bookingid": 2
+      },
+      {
+        "bookingid": 3
+      },
+      {
+        "bookingid": 4
+      },
+      {
+        "bookingid": 5
+      }
+    ],
+    "_timestamp": "2026-05-08T08:27:29.788Z"
+  }
+}
